@@ -1,0 +1,45 @@
+name: Playwright Tests
+
+on:
+  pull_request:
+permissions:
+  contents: read
+  actions: read
+  checks: write
+
+jobs:
+  test:
+    timeout-minutes: 10
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 'lts/*'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build application
+        run: npm run build
+
+      - name: Install Playwright browsers and dependencies
+        run: npx playwright install
+
+      - name: Run Playwright tests
+        id: playwright-tests
+        run: npm run test
+
+      - name: Publish Test Results Summary to GitHub
+        if: always()
+        uses: dorny/test-reporter@v1
+        with:
+          name: Playwright Test Results
+          path: playwright-report/results.xml
+          reporter: java-junit
+          fail-on-error: false
